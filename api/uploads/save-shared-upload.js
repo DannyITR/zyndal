@@ -68,6 +68,11 @@ function validate(body) {
   if (!topic) return { field: 'topic', message: 'topic is required and must be 1-100 characters.' }
   body.topic = topic
 
+  // The AI's classification (see documentExtraction.js) sometimes calls a
+  // study sheet with questions on it a "test". This endpoint never takes a
+  // grade, so there's nothing private to leak: store it as a worksheet
+  // rather than rejecting the whole upload.
+  if (body.document_type === 'test') body.document_type = 'worksheet'
   if (!SHAREABLE_DOCUMENT_TYPES.includes(body.document_type)) {
     return { field: 'document_type', message: 'document_type must be one of worksheet, textbook, notes.' }
   }

@@ -25,6 +25,16 @@ function buildRecentDayOptions(today, count) {
   return options
 }
 
+// A shared upload is always Study Material (the student picked that, and
+// the share option never appears for a Test), but the AI's document_type
+// is its own guess and calls a review sheet with questions on it "test",
+// which save-shared-upload.js won't accept. Keep the AI's more specific
+// study-material type when it has one, else worksheet.
+const SHAREABLE_DOCUMENT_TYPES = ['worksheet', 'textbook', 'notes']
+function sharedDocumentType(aiType) {
+  return SHAREABLE_DOCUMENT_TYPES.includes(aiType) ? aiType : 'worksheet'
+}
+
 // existingUpload: when set, this screen is in "Add Pages" mode — no subject
 // / topic / grade fields (those already exist on the upload), just capture
 // more pages and merge their extracted questions into the same upload.
@@ -168,7 +178,7 @@ export default function UploadCaptureScreen({
           subject: subjectId,
           topic: topic.trim(),
           notes: notes.trim() || null,
-          aiResult: sharedAiResult,
+          aiResult: { ...sharedAiResult, document_type: sharedDocumentType(sharedAiResult.document_type) },
           encodedFiles: aiResult.encodedFiles,
           pagesCount: files.length,
           courseGrade: user.courseGrade,

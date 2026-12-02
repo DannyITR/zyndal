@@ -77,6 +77,7 @@ async function callApi(basePath, method, endpoint, body) {
     // tell an expired token apart from an invalid one without string-
     // matching err.message.
     if (data?.code) err.code = data.code
+    if (data?.field) err.field = data.field // which input a VALIDATION_ERROR rejected, see getErrorMessage
     // Vercel rejects an oversized body (~4.5MB) itself, before the function
     // runs, so there's no JSON code to read — name it so the UI says "too
     // large" instead of a generic failure.

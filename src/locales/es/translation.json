@@ -883,7 +883,18 @@
     "SERVER_ERROR": "Algo salió mal. Inténtalo de nuevo.",
     "UNAUTHENTICATED": "Tu sesión ha expirado. Inicia sesión de nuevo.",
     "USERNAME_TAKEN": "Ese nombre de usuario ya está en uso.",
-    "VALIDATION_ERROR": "Verifica tu información e inténtalo de nuevo."
+    "VALIDATION_ERROR": "Verifica tu información e inténtalo de nuevo.",
+    "validationField": {
+      "class_id": "No se encontró esta clase o grupo. Vuelve atrás y ábrelo de nuevo.",
+      "class_type": "No se encontró esta clase o grupo. Vuelve atrás y ábrelo de nuevo.",
+      "course_grade": "Tu grado del curso parece incorrecto. Revísalo en Configuración e inténtalo de nuevo.",
+      "document_type": "Este tipo de documento no se puede compartir con la clase. Intenta subirlo como Material de estudio.",
+      "files": "No se pudo leer una de las páginas. Usa archivos JPG, PNG, WEBP o PDF e inténtalo de nuevo.",
+      "grade_received": "Escribe tu nota como un número entero del 0 al 100.",
+      "shared_for_date": "Elige el día al que corresponden estos apuntes.",
+      "subject": "Elige una materia para esta subida.",
+      "topic": "Escribe un tema de entre 1 y 100 caracteres."
+    }
   },
   "classes": {
     "legendHomework": "Tarea",
