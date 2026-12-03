@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { getSourceOptions, getSourcePreference, getNoOptionsHint } from '../../../lib/questionSource'
 import TopBar from '../../shared/TopBar'
 
-// Shared by Test Prep (after subject/topic/date) and Study Guide (after
-// subject is known) — lets the student pick where their practice questions
+// The Study Guide's first step (once the subject is known) — lets the
+// student pick where their practice questions
 // come from before anything is generated. See questionSource.js for the
 // option list and the localStorage preference this pre-selects from.
 // children: optional extra content shown below Continue (the Study Guide

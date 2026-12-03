@@ -13,7 +13,7 @@
 // Applied only to questions generated from student/teacher uploads:
 // generate-from-upload.js, generate-from-document.js (via
 // documentExtraction.js; printed questions are skipped) and studyQuiz.js.
-// Curriculum pools, the daily Study Guide and Test Prep don't use it.
+// Curriculum pools and the daily Study Guide don't use it.
 // Also used by scripts/rebalance-todays-uploads.js.
 import { generateJson } from './anthropic.js'
 

@@ -2,8 +2,7 @@ import { useState } from 'react'
 
 const LETTERS = ['A', 'B', 'C', 'D']
 
-// One test-prep multiple-choice question (used by both the Study Guide and
-// Test Prep study plan). First attempt is scored and persisted by the
+// One Study Guide multiple-choice question. First attempt is scored and persisted by the
 // parent; retries after a wrong first attempt are local-only and never
 // scored. The explanation shows after a wrong attempt. Only the daily
 // question awards coins/XP — these never do.

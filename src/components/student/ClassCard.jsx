@@ -3,13 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { CORE_SUBJECT_IDS, LIGHT_ELECTIVE_SUBJECT_IDS } from '../../lib/questions'
 import { getEffectiveStreak, todayStr } from '../../lib/streak'
 import { getUserTimeZone } from '../../lib/timezone'
-import { countdownLabel, computeReadiness } from '../../lib/testprep'
 import TopBar from '../shared/TopBar'
 import StreakFlame from './StreakFlame'
 import StatPill from './StatPill'
 import UpgradeModal from '../shared/UpgradeModal'
 import PremiumFeatureButton from '../shared/PremiumFeatureButton'
-import CancelTestPlanModal from './testprep/CancelTestPlanModal'
 import LeaveClassModal from './LeaveClassModal'
 import HomeworkCalendar from './classes/HomeworkCalendar'
 import HomeworkDetailScreen from './classes/HomeworkDetailScreen'
@@ -17,9 +15,8 @@ import GroupUploadsCalendar from './classes/GroupUploadsCalendar'
 import GroupUploadsDayDetailScreen from './classes/GroupUploadsDayDetailScreen'
 import ForumThreadPreview from '../shared/forum/ForumThreadPreview'
 
-// The full per-class page — Test Prep, Study Guide, Upload, My Uploads,
-// Practice, My Grades, Curriculum, and the active-test-plan card, carried
-// over from StudentHome.jsx (the daily-question page), which commented all
+// The full per-class page — Study Guide, Upload, My Uploads, My Grades
+// and Curriculum, carried over from StudentHome.jsx (the daily-question page), which commented all
 // of this out when it was simplified down to just the daily question. This
 // is that "upcoming class-card work" — everything here is unchanged from
 // that original design, just without the daily question itself, which stays
@@ -28,7 +25,6 @@ export default function ClassCard({
   user,
   subject,
   progress,
-  activePlan,
   isPremium,
   grade,
   schoolName,
@@ -47,14 +43,9 @@ export default function ClassCard({
   onRemoveCourse, // addedCourse only
   onStartHomework, // 'class' entries only — (assignmentId) => boolean, see StudentFlow.jsx
   onOpenForum,
-  onOpenTestPrep,
   onOpenStudyGuide,
-  onOpenStudyPlan,
-  onMarkDonePlan,
-  onCancelPlan,
   onOpenUpload,
   onOpenMyUploads,
-  onOpenPractice,
   onOpenGrades,
   onOpenCurriculum,
   onOpenMapQuiz,
@@ -65,7 +56,6 @@ export default function ClassCard({
   const { t } = useTranslation()
   const today = todayStr(new Date(), getUserTimeZone())
   const [showPremiumModal, setShowPremiumModal] = useState(false)
-  const [showCancelModal, setShowCancelModal] = useState(false)
   const [showLeaveModal, setShowLeaveModal] = useState(false)
   const [joining, setJoining] = useState(false)
   // 'class' entries only — { date, assignments } when a calendar day is
@@ -81,34 +71,23 @@ export default function ClassCard({
 
   const displayStreak = getEffectiveStreak(progress, today)
   // This card's grade when it isn't the student's own (an added course, or
-  // a Gr 10 class joined for one) — labels the card and keeps the other
-  // grade's Test Prep plan for the same subject off it.
+  // a Gr 10 class joined for one) — labels the card.
   const otherGrade = grade && Number(grade) !== Number(user.grade) ? Number(grade) : null
-  const planGrade = activePlan?.grade_level ?? user.grade
-  const planForThisSubject =
-    activePlan && activePlan.subject === subject.id && (!grade || Number(planGrade) === Number(grade)) ? activePlan : null
   // A "lighter-featured" elective (Woodwork/Art/Music/Cooking/Drama/
   // Leadership — see school_electives) only ever gets Forum, the Group
   // Notes Calendar, and Curriculum — no daily-question-adjacent content
-  // (Test Prep/Study Guide/Upload/My Uploads/Practice/My Grades) exists
-  // for it at all, so those buttons (and the active-test-plan card, which
-  // is itself part of Test Prep) are hidden entirely rather than shown
-  // locked/disabled. A "full" elective (Physics/Chemistry) is NOT in this
-  // list — it gets the exact same treatment as a core subject everywhere
-  // on this page.
+  // (Study Guide/Upload/My Uploads/My Grades) exists for it at all, so
+  // those buttons are hidden entirely rather than shown locked/disabled.
+  // A "full" elective (Physics/Chemistry) is NOT in this list — it gets the
+  // exact same treatment as a core subject everywhere on this page.
   const isLightElective = LIGHT_ELECTIVE_SUBJECT_IDS.includes(subject.id)
 
-  // Test Prep, the Study Guide, Upload, My Uploads, and Practice are all
-  // premium features; a trial_expired/free student sees the upgrade pitch
-  // instead. isPremium is StudentFlow's isPremiumUnlocked(user) (see
+  // The Study Guide is a premium feature; a trial_expired/free student
+  // sees the upgrade pitch instead. isPremium is StudentFlow's isPremiumUnlocked(user) (see
   // src/lib/premium.js) — true whenever subscription_status is
   // 'trial_active' or 'premium' — deliberately NOT the raw user.is_premium
   // column, which can drift out of sync with the trial dates (e.g. an admin
   // extending trial_ends_at without also flipping is_premium back on).
-  function handleOpenTestPrep() {
-    if (isPremium) onOpenTestPrep()
-    else setShowPremiumModal(true)
-  }
   function handleOpenStudyGuide() {
     if (isPremium) onOpenStudyGuide()
     else setShowPremiumModal(true)
@@ -134,15 +113,6 @@ export default function ClassCard({
     onOpenMyUploads()
     // if (isPremium) onOpenMyUploads()
     // else setShowPremiumModal(true)
-  }
-  function handleOpenPractice() {
-    if (isPremium) onOpenPractice()
-    else setShowPremiumModal(true)
-  }
-
-  async function handleCancelPlan() {
-    await onCancelPlan()
-    setShowCancelModal(false)
   }
 
   async function handleJoin() {
@@ -257,7 +227,7 @@ export default function ClassCard({
         <StatPill icon="🪙" label={t('home.coins')} value={progress.coins} />
       </div>
 
-      {/* Joining is additive, not a gate — Test Prep/Study Guide/Practice/etc.
+      {/* Joining is additive, not a gate — Study Guide/Upload/etc.
           below are usable either way. Core-subject groups are auto-joined
           (see api/_lib/coreGroups.js), so the plain Join button below is
           only for elective groups. A core class the student chose to leave
@@ -278,7 +248,7 @@ export default function ClassCard({
       )}
 
       <div className="home-actions">
-        {/* Test Prep/Study Guide/Upload/My Uploads/Practice/My Grades are
+        {/* Study Guide/Upload/My Uploads/My Grades are
             all "daily-question-adjacent" content that simply doesn't exist
             for a lighter elective — see isLightElective's own comment
             above. Curriculum, just below, is the one exception: it's
@@ -286,22 +256,14 @@ export default function ClassCard({
             tier, so it stays available for every subject. */}
         {!isLightElective && (
           <>
-            <PremiumFeatureButton subscriptionStatus={user.subscription_status} onClick={handleOpenTestPrep}>
-              {t('home.testPrep')}
+            <PremiumFeatureButton subscriptionStatus={user.subscription_status} onClick={handleOpenStudyGuide}>
+              {t('home.studyGuide')}
             </PremiumFeatureButton>
-            {!planForThisSubject && (
-              <PremiumFeatureButton subscriptionStatus={user.subscription_status} onClick={handleOpenStudyGuide}>
-                {t('home.studyGuide')}
-              </PremiumFeatureButton>
-            )}
             <PremiumFeatureButton subscriptionStatus={user.subscription_status} onClick={handleOpenUpload}>
               {t('home.upload')}
             </PremiumFeatureButton>
             <PremiumFeatureButton subscriptionStatus={user.subscription_status} onClick={handleOpenMyUploads}>
               {t('home.myUploads')}
-            </PremiumFeatureButton>
-            <PremiumFeatureButton subscriptionStatus={user.subscription_status} onClick={handleOpenPractice}>
-              {t('home.practice')}
             </PremiumFeatureButton>
             <PremiumFeatureButton subscriptionStatus={user.subscription_status} onClick={onOpenGrades}>
               {t('home.myGrades')}
@@ -367,45 +329,6 @@ export default function ClassCard({
         </>
       )}
 
-      {/* Part of Test Prep — see isLightElective's own comment above — so
-          hidden for the same reason those buttons are, even though in
-          practice a light elective can never actually have an active plan
-          (there's no Test Prep entry point to create one from). */}
-      {!isLightElective && planForThisSubject && (
-        <div className="testprep-home-card">
-          <button type="button" className="testprep-home-card-main" onClick={onOpenStudyPlan}>
-            <div className="testprep-home-card-text">
-              <p className="testprep-home-card-title">
-                🎯 {countdownLabel(subject.name, planForThisSubject.test_date)}
-              </p>
-              <p className="testprep-home-card-detail">
-                {planForThisSubject.topic} · {computeReadiness(planForThisSubject.plan_data)}% ready
-              </p>
-              <div className="weekly-progress-bar">
-                <div
-                  className="weekly-progress-fill"
-                  style={{ width: `${computeReadiness(planForThisSubject.plan_data)}%` }}
-                />
-              </div>
-            </div>
-            <span className="history-chevron">›</span>
-          </button>
-          <div className="testprep-home-card-actions">
-            <button type="button" className="testprep-icon-btn testprep-icon-btn--done" onClick={onMarkDonePlan}>
-              {t('home.markAsDone')}
-            </button>
-            <button
-              type="button"
-              className="testprep-icon-btn testprep-icon-btn--cancel"
-              onClick={() => setShowCancelModal(true)}
-              aria-label="Cancel test plan"
-            >
-              ✕
-            </button>
-          </div>
-        </div>
-      )}
-
       {/* Claim status — a 'class' entry shows its own name ("Math 416 Mr.
           Smith", already formatted this way at approval time — see
           resolve-teacher-claim.js); a 'group' entry shows the plain
@@ -434,9 +357,6 @@ export default function ClassCard({
       )}
 
       {showPremiumModal && <UpgradeModal user={user} onClose={() => setShowPremiumModal(false)} />}
-      {showCancelModal && planForThisSubject && (
-        <CancelTestPlanModal onConfirm={handleCancelPlan} onClose={() => setShowCancelModal(false)} />
-      )}
       {showLeaveModal && (
         <LeaveClassModal
           classLabel={entryKind === 'class' ? entryName : t(`subjects.${subject.id}`)}

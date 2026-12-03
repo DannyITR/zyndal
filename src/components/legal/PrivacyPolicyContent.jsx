@@ -12,7 +12,7 @@
 // (Law 25 requires one; "hello@zyndal.ca" is a placeholder inbox, not a
 // substitute for designating a specific responsible person).
 
-const LAST_UPDATED = 'July 2026'
+const LAST_UPDATED = 'December 2026'
 
 export default function PrivacyPolicyContent({ lang }) {
   if (lang === 'fr') return <FrenchContent />
@@ -39,7 +39,7 @@ function EnglishContent() {
         <li>For students: grade level, school name (if provided), display name, avatar</li>
         <li>Your daily question answers, streak, XP, and coin balance</li>
         <li>Photos or documents you upload of your own schoolwork, and any AI-generated summaries or practice questions built from them</li>
-        <li>Study plans, practice session results, and manually logged grades</li>
+        <li>Manually logged grades, and any study plans or practice session results saved before those features were retired</li>
         <li>For parents: the reward wallet balance and payout history for your linked child/children</li>
         <li>Basic technical data needed to keep you signed in (a session token) and to stop abuse of the service (rate-limiting)</li>
       </ul>
@@ -47,7 +47,7 @@ function EnglishContent() {
       <h3>Why we collect it</h3>
       <p>We only use your data to run Zyndal itself:</p>
       <ul>
-        <li>To provide the core service — daily questions, streaks, the leaderboard, study guides, and test prep</li>
+        <li>To provide the core service — daily questions, streaks, the leaderboard, and study guides</li>
         <li>To track a student's academic progress over time</li>
         <li>To let a linked parent monitor their child's progress and manage the (currently simulated) reward wallet</li>
         <li>To generate personalized study content from a student's own uploaded materials</li>
@@ -136,7 +136,7 @@ function FrenchContent() {
         <li>Pour les élèves : le niveau scolaire, le nom de l'école (si fourni), le nom d'affichage, l'avatar</li>
         <li>Vos réponses aux questions quotidiennes, votre séquence, votre XP et votre solde de pièces</li>
         <li>Les photos ou documents que vous téléversez de vos propres travaux scolaires, ainsi que tout résumé ou question générés par l'IA à partir de ceux-ci</li>
-        <li>Les plans d'étude, les résultats des sessions de pratique et les notes consignées manuellement</li>
+        <li>Les notes consignées manuellement, ainsi que les plans d'étude et résultats des sessions de pratique enregistrés avant le retrait de ces fonctionnalités</li>
         <li>Pour les parents : le solde du portefeuille de récompenses et l'historique des paiements pour votre ou vos enfants liés</li>
         <li>Des données techniques de base nécessaires pour garder votre session ouverte (un jeton de session) et pour prévenir les abus (limitation du taux de requêtes)</li>
       </ul>
@@ -144,7 +144,7 @@ function FrenchContent() {
       <h3>Pourquoi nous les recueillons</h3>
       <p>Nous utilisons vos données uniquement pour faire fonctionner Zyndal :</p>
       <ul>
-        <li>Pour fournir le service de base — questions quotidiennes, séquences, classement, guides d'étude et préparation aux tests</li>
+        <li>Pour fournir le service de base — questions quotidiennes, séquences, classement et guides d'étude</li>
         <li>Pour suivre les progrès scolaires d'un élève dans le temps</li>
         <li>Pour permettre à un parent lié de suivre les progrès de son enfant et de gérer le portefeuille de récompenses (actuellement simulé)</li>
         <li>Pour générer du contenu d'étude personnalisé à partir des documents téléversés par l'élève</li>
@@ -240,7 +240,7 @@ function SpanishContent() {
         <li>Para estudiantes: grado escolar, nombre de la escuela (si se proporciona), nombre para mostrar, avatar</li>
         <li>Tus respuestas a las preguntas diarias, racha, XP y saldo de monedas</li>
         <li>Fotos o documentos que subas de tus propios trabajos escolares, y cualquier resumen o pregunta de práctica generados por IA a partir de ellos</li>
-        <li>Planes de estudio, resultados de sesiones de práctica y notas registradas manualmente</li>
+        <li>Notas registradas manualmente, y los planes de estudio o resultados de sesiones de práctica guardados antes de que se retiraran esas funciones</li>
         <li>Para padres/madres: el saldo de la billetera de recompensas y el historial de pagos de tu(s) hijo(s) vinculado(s)</li>
         <li>Datos técnicos básicos necesarios para mantener tu sesión iniciada (un token de sesión) y para prevenir el abuso del servicio (limitación de tasa)</li>
       </ul>
@@ -248,7 +248,7 @@ function SpanishContent() {
       <h3>Por qué lo recopilamos</h3>
       <p>Solo usamos tus datos para operar Zyndal:</p>
       <ul>
-        <li>Para ofrecer el servicio principal — preguntas diarias, rachas, la clasificación, guías de estudio y preparación de exámenes</li>
+        <li>Para ofrecer el servicio principal — preguntas diarias, rachas, la clasificación y guías de estudio</li>
         <li>Para seguir el progreso académico de un estudiante a lo largo del tiempo</li>
         <li>Para permitir que un padre/madre vinculado supervise el progreso de su hijo/a y administre la billetera de recompensas (actualmente simulada)</li>
         <li>Para generar contenido de estudio personalizado a partir de los materiales que el estudiante ha subido</li>

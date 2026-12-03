@@ -259,7 +259,7 @@ export async function resolveDailyQuestion({ userId, subject, timezone }) {
   // grades each time the subject comes round — decided from the date alone,
   // so display, submit and grade-work all land on the same grade.
   // `grade ?? 9` matches the client-side `user.grade || 9` fallback used
-  // elsewhere (TestPrepSetupScreen, PracticeSetupScreen, etc.) for a student
+  // elsewhere in the client for a student
   // whose grade was never set.
   const courses = grade ? await getStudentCourses(userId, grade) : []
   const effectiveGrade = dailyQuestionGrade({ mainGrade: grade ?? 9, courses, subject, dateStr: today })

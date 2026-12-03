@@ -19,12 +19,9 @@ import { signSharedNoteFiles } from '../_lib/sharedNotesStorage.js'
 //    upload rather than needing its own separate display component.
 //  - subject: returns { uploads: [...] }, one entry per upload with its raw
 //    question rows — always scoped to the caller's own uploads (this mode
-//    backs test-prep pooling from a student's own uploaded material, never
-//    a groupmate's), storage.js reshapes this into BOTH
-//    getUploadedContentForSubject's grouped/usable-questions shape and
-//    getUploadedQuestions' topic-filtered flat shape, so this one query
-//    covers both existing callers without the endpoint itself needing to
-//    know which shape the caller ultimately wants.
+//    backs the Study Guide's pooling from a student's own uploaded
+//    material, never a groupmate's); storage.js reshapes this into
+//    getUploadedContentForSubject's grouped/usable-questions shape.
 function validate(body) {
   if (!body.upload_id && !body.subject) return 'upload_id or subject is required.'
   return null

@@ -3,16 +3,12 @@ import { useTranslation } from 'react-i18next'
 import {
   getStudentsForParent,
   getStudentProgress,
-  getActiveStudyPlansForParent,
   getTestGradesForParent,
-  getStudentPracticeSessions,
   getStudentGrades,
   getPendingInvitationsForParent,
   getNotifications,
   getConversations,
 } from '../../lib/storage'
-import { SUBJECTS } from '../../lib/questions'
-import { countdownLabel, computeReadiness } from '../../lib/testprep'
 import { isPremiumUnlocked } from '../../lib/premium'
 import TopBar from '../shared/TopBar'
 import AnswerDetail from '../shared/AnswerDetail'
@@ -34,9 +30,7 @@ export default function ParentDashboard({ user, onLogout, onUserUpdate }) {
   const { t } = useTranslation()
   const [students, setStudents] = useState(null)
   const [progressByStudent, setProgressByStudent] = useState({})
-  const [studyPlans, setStudyPlans] = useState(null)
   const [testGrades, setTestGrades] = useState(null)
-  const [practiceByStudent, setPracticeByStudent] = useState({})
   const [gradesByStudent, setGradesByStudent] = useState({})
   const [pendingInvitations, setPendingInvitations] = useState([])
   const [unreadNotificationCount, setUnreadNotificationCount] = useState(0)
@@ -104,9 +98,6 @@ export default function ParentDashboard({ user, onLogout, onUserUpdate }) {
     getStudentsForParent(user.id).then((list) => {
       if (!cancelled) setStudents(list)
     })
-    getActiveStudyPlansForParent(user.id).then((plans) => {
-      if (!cancelled) setStudyPlans(plans)
-    })
     getTestGradesForParent(user.id).then((grades) => {
       if (!cancelled) setTestGrades(grades)
     })
@@ -120,9 +111,6 @@ export default function ParentDashboard({ user, onLogout, onUserUpdate }) {
     let cancelled = false
     Promise.all(students.map((s) => getStudentProgress(user.id, s.id).then((p) => [s.id, p]))).then((pairs) => {
       if (!cancelled) setProgressByStudent(Object.fromEntries(pairs))
-    })
-    Promise.all(students.map((s) => getStudentPracticeSessions(user.id, s.id).then((list) => [s.id, list]))).then((pairs) => {
-      if (!cancelled) setPracticeByStudent(Object.fromEntries(pairs))
     })
     Promise.all(students.map((s) => getStudentGrades(user.id, s.id).then((list) => [s.id, list]))).then((pairs) => {
       if (!cancelled) setGradesByStudent(Object.fromEntries(pairs))
@@ -294,38 +282,6 @@ export default function ParentDashboard({ user, onLogout, onUserUpdate }) {
         </div>
       )}
 
-      {studyPlans && studyPlans.length > 0 && (
-        <>
-          <h3 className="section-heading">{t('parent.testPrepHeading')}</h3>
-          <div className="testprep-parent-list">
-            {studyPlans.map((plan) => {
-              // Deliberately the raw English SUBJECTS name, not t(`subjects.${id}`)
-              // — countdownLabel() below wraps it in a hardcoded English
-              // sentence ("X test in N days"); Test Prep isn't in this
-              // translation stage's scope, so a translated subject name here
-              // would just produce mixed-language text, not full localization.
-              const subjectName = SUBJECTS.find((s) => s.id === plan.subject)?.name || plan.subject
-              const readiness = computeReadiness(plan.plan_data)
-              return (
-                <div key={plan.id} className="testprep-parent-row">
-                  <div className="testprep-parent-info">
-                    <p className="testprep-parent-title">
-                      {plan.studentName} — {subjectName} {plan.topic}
-                    </p>
-                    <p className="testprep-parent-detail">
-                      {countdownLabel(subjectName, plan.test_date).toLowerCase()} — {readiness}% ready
-                    </p>
-                  </div>
-                  <div className="weekly-progress-bar testprep-parent-bar">
-                    <div className="weekly-progress-fill" style={{ width: `${readiness}%` }} />
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </>
-      )}
-
       {testGrades && testGrades.length > 0 && (
         <>
           <h3 className="section-heading">{t('parent.testGradesHeading')}</h3>
@@ -368,7 +324,6 @@ export default function ParentDashboard({ user, onLogout, onUserUpdate }) {
                 key={student.id}
                 student={student}
                 progress={progress}
-                practiceSessions={practiceByStudent[student.id] || []}
                 grades={gradesByStudent[student.id] || []}
                 workSubmissions={student.workSubmissions || []}
                 onSelectEntry={setViewingEntry}

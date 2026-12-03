@@ -6,7 +6,7 @@ import { getBankForGrade } from '../../src/lib/testPrepQuestionBank.js'
 // Exposes the hardcoded question bank (src/lib/testPrepQuestionBank.js —
 // the DEMO_MODE stand-in for live AI generation) as an endpoint, as
 // requested. Not currently wired into a fallback path: today, if a live
-// Claude call in ai.js fails, Study Guide/Test Prep just show an error —
+// Claude call in ai.js fails, the Study Guide just shows an error —
 // there's no existing "fall back to the hardcoded bank" behavior to migrate.
 // Wiring that up would be new fallback UI logic, not a serverless-migration
 // change, so it's left for whoever builds that feature to call this.

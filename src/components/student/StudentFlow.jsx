@@ -5,9 +5,6 @@ import {
   getDailyProgress,
   getPendingFriendRequests,
   respondToFriendRequest,
-  getActiveStudyPlan,
-  completeStudyPlan,
-  cancelStudyPlan,
   getIncomingShares,
   markShareSeen,
   getNotifications,
@@ -49,11 +46,8 @@ import InfoModal from './InfoModal'
 import FriendsScreen from './friends/FriendsScreen'
 import FriendRequestBanner from './friends/FriendRequestBanner'
 import NotificationsScreen from './notifications/NotificationsScreen'
-import TestPrepSetupScreen from './testprep/TestPrepSetupScreen'
-import StudyPlanScreen from './testprep/StudyPlanScreen'
 import StudyGuideScreen from './testprep/StudyGuideScreen'
 import UploadsFlow from './uploads/UploadsFlow'
-import PracticeFlow from './practice/PracticeFlow'
 import GradesScreen from './grades/GradesScreen'
 import WalletScreen from './wallet/WalletScreen'
 import CurriculumOutlineScreen from './curriculum/CurriculumOutlineScreen'
@@ -107,7 +101,7 @@ export default function StudentFlow({ user, onLogout, onUserUpdate }) {
   // from ClassCardsGrid.jsx. One entry = one specific class (an unclaimed
   // group, or one particular teacher-claimed class), never a bundle of
   // several — subject drives pickedClassSubjectId above (so the existing
-  // Test Prep/Study Guide/etc. wiring needs no changes, those stay
+  // Study Guide/etc. wiring needs no changes, those stay
   // subject-scoped); the rest is only needed by ClassCard.jsx itself for
   // the Join button, the claim-status footer text, and the Forum button's
   // single class-scoped target.
@@ -118,9 +112,6 @@ export default function StudentFlow({ user, onLogout, onUserUpdate }) {
   const [showShareScreen, setShowShareScreen] = useState(false)
   const [showFriends, setShowFriends] = useState(false)
   const [pendingFriendRequests, setPendingFriendRequests] = useState(null)
-  const [activePlan, setActivePlan] = useState(null)
-  const [showTestPrepSetup, setShowTestPrepSetup] = useState(false)
-  const [showStudyPlan, setShowStudyPlan] = useState(false)
   const [showStudyGuide, setShowStudyGuide] = useState(false)
   const [uploadsView, setUploadsView] = useState(null) // null | 'select-type' | 'library' | 'capture'
   // Set only when uploadsView is opened via the "Upload notes" button on a
@@ -128,7 +119,6 @@ export default function StudentFlow({ user, onLogout, onUserUpdate }) {
   // call) — threaded through to UploadCaptureScreen so it can lock sharing
   // on for that exact day instead of the normal opt-in checkbox + dropdown.
   const [uploadPresetDate, setUploadPresetDate] = useState(null)
-  const [showPractice, setShowPractice] = useState(false)
   const [showGrades, setShowGrades] = useState(false)
   const [showMapQuiz, setShowMapQuiz] = useState(false)
   const [showWallet, setShowWallet] = useState(false)
@@ -263,11 +253,8 @@ export default function StudentFlow({ user, onLogout, onUserUpdate }) {
     setShowSettings(false)
     setShowShareScreen(false)
     setShowFriends(false)
-    setShowTestPrepSetup(false)
-    setShowStudyPlan(false)
     setShowStudyGuide(false)
     setUploadsView(null)
-    setShowPractice(false)
     setShowGrades(false)
     setShowCurriculum(false)
     setShowCalendar(false)
@@ -278,16 +265,6 @@ export default function StudentFlow({ user, onLogout, onUserUpdate }) {
     setPickedSubjectId(null)
     setPickedClassSubjectId(null)
     setPickedEntry(null)
-  }
-
-  async function handleMarkDone() {
-    await completeStudyPlan(activePlan.id)
-    setActivePlan(null)
-  }
-
-  async function handleCancelPlan() {
-    await cancelStudyPlan(activePlan.id)
-    setActivePlan(null)
   }
 
   useEffect(() => {
@@ -417,17 +394,6 @@ export default function StudentFlow({ user, onLogout, onUserUpdate }) {
     }
   }
 
-  useEffect(() => {
-    if (!isPremiumUnlocked(user.subscription_status)) return
-    let cancelled = false
-    getActiveStudyPlan(user.id).then((plan) => {
-      if (!cancelled) setActivePlan(plan)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [user.id, user.subscription_status])
-
   async function handleRespondToFriendRequest(requestId, accept) {
     await respondToFriendRequest(requestId, accept)
     const list = await getPendingFriendRequests(user.id)
@@ -489,7 +455,7 @@ export default function StudentFlow({ user, onLogout, onUserUpdate }) {
   // src/lib/additionalCourses.js) or a Gr 10 class joined for one — every
   // screen the card opens works at that grade. They all read user.grade, so
   // they get a copy with that grade swapped in, plus courseGrade so what
-  // they save (uploads, practice, grades) is tagged to that course and the
+  // they save (uploads, grades) is tagged to that course and the
   // lists they show are filtered to it. Any other card, or none, keeps the
   // real user.
   const courseUser = useMemo(() => {
@@ -656,36 +622,6 @@ export default function StudentFlow({ user, onLogout, onUserUpdate }) {
     )
   }
 
-  if (showTestPrepSetup) {
-    return (
-      <TestPrepSetupScreen
-        user={courseUser}
-        lockedSubjectId={pickedClassSubjectId}
-        onPlanCreated={(plan) => {
-          setActivePlan(plan)
-          setShowTestPrepSetup(false)
-          setShowStudyPlan(true)
-        }}
-        onBack={() => setShowTestPrepSetup(false)}
-        onLogout={onLogout}
-        onLogoClick={handleLogoClick}
-      />
-    )
-  }
-
-  if (showStudyPlan && activePlan) {
-    return (
-      <StudyPlanScreen
-        user={courseUser}
-        plan={activePlan}
-        onPlanUpdate={setActivePlan}
-        onBack={() => setShowStudyPlan(false)}
-        onLogout={onLogout}
-        onLogoClick={handleLogoClick}
-      />
-    )
-  }
-
   if (showStudyGuide) {
     return (
       <StudyGuideScreen
@@ -721,18 +657,6 @@ export default function StudentFlow({ user, onLogout, onUserUpdate }) {
           setUploadsView(null)
           setUploadPresetDate(null)
         }}
-        onLogout={onLogout}
-        onLogoClick={handleLogoClick}
-      />
-    )
-  }
-
-  if (showPractice) {
-    return (
-      <PracticeFlow
-        user={courseUser}
-        lockedSubjectId={pickedClassSubjectId}
-        onExit={() => setShowPractice(false)}
         onLogout={onLogout}
         onLogoClick={handleLogoClick}
       />
@@ -878,7 +802,6 @@ export default function StudentFlow({ user, onLogout, onUserUpdate }) {
         user={user}
         subject={activeClassSubject}
         progress={progress}
-        activePlan={activePlan}
         isPremium={isPremiumUnlocked(user.subscription_status)}
         grade={pickedEntry?.grade}
         schoolName={pickedEntry?.schoolName}
@@ -914,11 +837,7 @@ export default function StudentFlow({ user, onLogout, onUserUpdate }) {
           return true
         }}
         onOpenForum={setForumTarget}
-        onOpenTestPrep={() => setShowTestPrepSetup(true)}
         onOpenStudyGuide={() => setShowStudyGuide(true)}
-        onOpenStudyPlan={() => setShowStudyPlan(true)}
-        onMarkDonePlan={handleMarkDone}
-        onCancelPlan={handleCancelPlan}
         onOpenUpload={(presetDate) => {
           // presetDate: passed only from the "Upload notes" button on a
           // specific Group Notes Calendar day (see ClassCard.jsx's
@@ -929,7 +848,6 @@ export default function StudentFlow({ user, onLogout, onUserUpdate }) {
           setUploadsView(presetDate ? 'capture' : 'select-type')
         }}
         onOpenMyUploads={() => setUploadsView('library')}
-        onOpenPractice={() => setShowPractice(true)}
         onOpenGrades={() => setShowGrades(true)}
         onOpenCurriculum={() => setShowCurriculum(true)}
         onOpenMapQuiz={() => setShowMapQuiz(true)}
@@ -1196,17 +1114,6 @@ export default function StudentFlow({ user, onLogout, onUserUpdate }) {
       canShareToday={canShareToday}
       date={selectedDate}
       onLateAnswered={handleLateAnswered}
-      activePlan={activePlan}
-      isPremium={isPremiumUnlocked(user.subscription_status)}
-      onOpenTestPrep={() => setShowTestPrepSetup(true)}
-      onOpenStudyGuide={() => setShowStudyGuide(true)}
-      onOpenStudyPlan={() => setShowStudyPlan(true)}
-      onMarkDonePlan={handleMarkDone}
-      onCancelPlan={handleCancelPlan}
-      onOpenUpload={() => setUploadsView('select-type')}
-      onOpenMyUploads={() => setUploadsView('library')}
-      onOpenPractice={() => setShowPractice(true)}
-      onOpenGrades={() => setShowGrades(true)}
       onOpenCurriculum={() => setShowCurriculum(true)}
       onOpenCurriculumTopic={(focus) => {
         setCurriculumFocus(focus)

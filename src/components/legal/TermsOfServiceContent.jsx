@@ -3,7 +3,7 @@
 // this (especially the liability and simulated-wallet sections) before real
 // users, particularly minors, start relying on the app.
 
-const LAST_UPDATED = 'July 2026'
+const LAST_UPDATED = 'December 2026'
 
 export default function TermsOfServiceContent({ lang }) {
   if (lang === 'fr') return <FrenchContent />
@@ -25,8 +25,8 @@ function EnglishContent() {
       <h3>What Zyndal is</h3>
       <p>
         Zyndal is an educational study tool for students in grades 7-11 (Secondary 1-5): a daily
-        practice question in six subjects, streaks and a leaderboard, AI-assisted study guides
-        and test prep, a place to store your own uploaded schoolwork, and a reward system parents
+        practice question in six subjects, streaks and a leaderboard, AI-assisted study guides,
+        a place to store your own uploaded schoolwork, and a reward system parents
         can use to encourage their kids. Support for elementary school grades is coming soon. It
         is a study aid, not a substitute for a teacher, and AI-generated content can be wrong —
         always check it against your own class material.
@@ -121,7 +121,7 @@ function FrenchContent() {
       <p>
         Zyndal est un outil d'étude éducatif destiné aux élèves de la 7e à la 11e année
         (Secondaire 1-5) : une question de pratique quotidienne dans six matières, des séquences
-        et un classement, des guides d'étude et de la préparation aux tests assistés par IA, un
+        et un classement, des guides d'étude assistés par IA, un
         espace pour conserver vos propres travaux scolaires téléversés, et un système de
         récompenses que les parents peuvent utiliser pour encourager leurs enfants. Le soutien
         pour les niveaux du primaire arrive bientôt. Il s'agit d'une aide à l'étude, pas d'un
@@ -228,7 +228,7 @@ function SpanishContent() {
       <p>
         Zyndal es una herramienta de estudio educativa para estudiantes de 7º a 11º grado
         (Secundaria 1-5): una pregunta de práctica diaria en seis materias, rachas y una
-        clasificación, guías de estudio y preparación de exámenes asistidas por IA, un lugar para
+        clasificación, guías de estudio asistidas por IA, un lugar para
         guardar tus propios trabajos escolares subidos, y un sistema de recompensas que los padres
         pueden usar para motivar a sus hijos. El soporte para grados de primaria llegará pronto. Es
         una ayuda de estudio, no un sustituto de un profesor, y el contenido generado por IA puede

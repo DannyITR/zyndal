@@ -24,15 +24,12 @@ import WorkSubmissionPanel from './WorkSubmissionPanel'
 import MilestoneModal from './MilestoneModal'
 import PerfectWeekCelebration from './PerfectWeekCelebration'
 import FriendSharePickerModal from './share/FriendSharePickerModal'
-// Test Prep/Study Guide/Upload/My Uploads/Practice/My Grades/Curriculum and
-// the active-test-plan card are removed from this daily-question page —
-// they move to the upcoming class-card structure instead (separate work).
-// Their imports and JSX are commented out, not deleted, alongside that code
-// further down.
-// import { countdownLabel, computeReadiness } from '../../lib/testprep'
+// Study Guide/Upload/My Uploads/My Grades/Curriculum are removed from this
+// daily-question page — they live on the class card (ClassCard.jsx)
+// instead. Their imports and JSX are commented out, not deleted, alongside
+// that code further down.
 // import UpgradeModal from '../shared/UpgradeModal'
 // import PremiumFeatureButton from '../shared/PremiumFeatureButton'
-// import CancelTestPlanModal from './testprep/CancelTestPlanModal'
 
 export default function StudentHome({
   user,
@@ -42,17 +39,6 @@ export default function StudentHome({
   canShareToday,
   date,
   onLateAnswered,
-  activePlan,
-  isPremium,
-  onOpenTestPrep,
-  onOpenStudyGuide,
-  onOpenStudyPlan,
-  onMarkDonePlan,
-  onCancelPlan,
-  onOpenUpload,
-  onOpenMyUploads,
-  onOpenPractice,
-  onOpenGrades,
   onOpenCurriculum,
   onOpenCurriculumTopic,
   onBack,
@@ -137,11 +123,9 @@ export default function StudentHome({
   const [shareRows, setShareRows] = useState(null)
   const [shareSendingToId, setShareSendingToId] = useState(null)
   const [shareError, setShareError] = useState('')
-  // Only used by the Test Prep/Study Guide/Upload/etc. button row and the
-  // active-test-plan card, both commented out below (see the import comment
-  // at the top of this file).
+  // Only used by the Study Guide/Upload/etc. button row, commented out
+  // below (see the import comment at the top of this file).
   // const [showPremiumModal, setShowPremiumModal] = useState(false)
-  // const [showCancelModal, setShowCancelModal] = useState(false)
 
   // Past-date "Answer now" catch-up flow — only relevant when !isToday. Earns
   // XP only via api/student/submit-late-answer.js (see StudentFlow.jsx's
@@ -161,22 +145,17 @@ export default function StudentHome({
   // decision, so it's fine for the client to compute it for display.
   const withinLateWindow = !isToday && diffDays(today, date) <= LATE_ANSWER_WINDOW_DAYS
 
-  // Test Prep/Study Guide/Upload/My Uploads/Practice/the active-test-plan
-  // card are removed from this daily-question page (see the import comment
-  // above) — commented out, not deleted, along with the JSX further down.
-  // const planForThisSubject = activePlan && activePlan.subject === subject.id ? activePlan : null
+  // Study Guide/Upload/My Uploads are removed from this daily-question page
+  // (see the import comment above) — commented out, not deleted, along with
+  // the JSX further down.
   //
-  // // Test Prep, the Study Guide, Upload, My Uploads, and Practice are all
-  // // premium features; a trial_expired/free student sees the upgrade pitch
+  // // The Study Guide, Upload, and My Uploads are all premium features;
+  // // a trial_expired/free student sees the upgrade pitch
   // // instead. isPremium is StudentFlow's isPremiumUnlocked(user) (see
   // // src/lib/premium.js) — true whenever subscription_status is
   // // 'trial_active' or 'premium' — deliberately NOT the raw user.is_premium
   // // column, which can drift out of sync with the trial dates (e.g. an admin
   // // extending trial_ends_at without also flipping is_premium back on).
-  // function handleOpenTestPrep() {
-  //   if (isPremium) onOpenTestPrep()
-  //   else setShowPremiumModal(true)
-  // }
   // function handleOpenStudyGuide() {
   //   if (isPremium) onOpenStudyGuide()
   //   else setShowPremiumModal(true)
@@ -188,15 +167,6 @@ export default function StudentHome({
   // function handleOpenMyUploads() {
   //   if (isPremium) onOpenMyUploads()
   //   else setShowPremiumModal(true)
-  // }
-  // function handleOpenPractice() {
-  //   if (isPremium) onOpenPractice()
-  //   else setShowPremiumModal(true)
-  // }
-  //
-  // async function handleCancelPlan() {
-  //   await onCancelPlan()
-  //   setShowCancelModal(false)
   // }
 
   const todaysEntry = [...progress.history].reverse().find((h) => h.date === today && h.subjectId === subject.id)
@@ -386,26 +356,18 @@ export default function StudentHome({
         <StatPill icon="🪙" label={t('home.coins')} value={progress.coins} />
       </div>
 
-      {/* Test Prep/Study Guide/Upload/My Uploads/Practice/My Grades/Curriculum
-          — removed from this daily-question page; moving to the upcoming
-          class-card structure instead (separate work). Kept, not deleted.
+      {/* Study Guide/Upload/My Uploads/My Grades/Curriculum — removed from
+          this daily-question page; they live on the class card instead.
+          Kept, not deleted.
       <div className="home-actions">
-        <PremiumFeatureButton subscriptionStatus={user.subscription_status} onClick={handleOpenTestPrep}>
-          {t('home.testPrep')}
+        <PremiumFeatureButton subscriptionStatus={user.subscription_status} onClick={handleOpenStudyGuide}>
+          {t('home.studyGuide')}
         </PremiumFeatureButton>
-        {!planForThisSubject && (
-          <PremiumFeatureButton subscriptionStatus={user.subscription_status} onClick={handleOpenStudyGuide}>
-            {t('home.studyGuide')}
-          </PremiumFeatureButton>
-        )}
         <PremiumFeatureButton subscriptionStatus={user.subscription_status} onClick={handleOpenUpload}>
           {t('home.upload')}
         </PremiumFeatureButton>
         <PremiumFeatureButton subscriptionStatus={user.subscription_status} onClick={handleOpenMyUploads}>
           {t('home.myUploads')}
-        </PremiumFeatureButton>
-        <PremiumFeatureButton subscriptionStatus={user.subscription_status} onClick={handleOpenPractice}>
-          {t('home.practice')}
         </PremiumFeatureButton>
         <PremiumFeatureButton subscriptionStatus={user.subscription_status} onClick={onOpenGrades}>
           {t('home.myGrades')}
@@ -540,45 +502,6 @@ export default function StudentHome({
         </>
       )}
 
-      {/* Active-test-plan card — removed from this daily-question page along
-          with Study Guide/Test Prep above; moving to the class-card
-          structure instead (separate work). Kept, not deleted.
-      {planForThisSubject && (
-        <div className="testprep-home-card">
-          <button type="button" className="testprep-home-card-main" onClick={onOpenStudyPlan}>
-            <div className="testprep-home-card-text">
-              <p className="testprep-home-card-title">
-                🎯 {countdownLabel(subject.name, planForThisSubject.test_date)}
-              </p>
-              <p className="testprep-home-card-detail">
-                {planForThisSubject.topic} · {computeReadiness(planForThisSubject.plan_data)}% ready
-              </p>
-              <div className="weekly-progress-bar">
-                <div
-                  className="weekly-progress-fill"
-                  style={{ width: `${computeReadiness(planForThisSubject.plan_data)}%` }}
-                />
-              </div>
-            </div>
-            <span className="history-chevron">›</span>
-          </button>
-          <div className="testprep-home-card-actions">
-            <button type="button" className="testprep-icon-btn testprep-icon-btn--done" onClick={onMarkDonePlan}>
-              {t('home.markAsDone')}
-            </button>
-            <button
-              type="button"
-              className="testprep-icon-btn testprep-icon-btn--cancel"
-              onClick={() => setShowCancelModal(true)}
-              aria-label="Cancel test plan"
-            >
-              ✕
-            </button>
-          </div>
-        </div>
-      )}
-      */}
-
       <MilestoneModal milestone={milestone} onClose={() => setMilestone(null)} />
       {perfectWeekBonus !== null && (
         <PerfectWeekCelebration amount={perfectWeekBonus} onClose={() => setPerfectWeekBonus(null)} />
@@ -597,10 +520,7 @@ export default function StudentHome({
           onClose={() => setShowSharePicker(false)}
         />
       )}
-      {/* {showPremiumModal && <UpgradeModal user={user} onClose={() => setShowPremiumModal(false)} />}
-      {showCancelModal && planForThisSubject && (
-        <CancelTestPlanModal onConfirm={handleCancelPlan} onClose={() => setShowCancelModal(false)} />
-      )} */}
+      {/* {showPremiumModal && <UpgradeModal user={user} onClose={() => setShowPremiumModal(false)} />} */}
     </div>
   )
 }

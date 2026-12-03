@@ -11,7 +11,7 @@ function formatSubmissionDate(iso, language) {
 }
 
 // Scratchpad is Math-only — other subjects may be added in future.
-export default function StudentCard({ student, progress, practiceSessions = [], grades = [], workSubmissions = [], onSelectEntry }) {
+export default function StudentCard({ student, progress, grades = [], workSubmissions = [], onSelectEntry }) {
   const { t, i18n } = useTranslation()
   const TREND_LABEL = {
     improving: t('studentCard.trendImproving'),
@@ -72,35 +72,6 @@ export default function StudentCard({ student, progress, practiceSessions = [], 
           emptyText={t('studentCard.noQuestionsAnswered')}
           onSelectEntry={onSelectEntry}
         />
-      </details>
-
-      <details className="student-history">
-        <summary>{t('studentCard.recentPractice', { count: practiceSessions.length })}</summary>
-        {practiceSessions.length === 0 ? (
-          <p className="history-empty">{t('studentCard.noPracticeSessions')}</p>
-        ) : (
-          <ul className="history-list">
-            {practiceSessions.map((s) => {
-              const subject = getSubject(s.subject)
-              return (
-                <li key={s.id} className="history-item">
-                  <div className="history-item-row history-item-row--static">
-                    <span className="history-icon">{subject?.icon || '📘'}</span>
-                    <div className="history-body">
-                      <p className="history-prompt">
-                        {t(`subjects.${s.subject}`)} — {s.topic}
-                      </p>
-                      <p className="history-meta">
-                        {s.completed_at.slice(0, 10)} · {t('studentCard.correctCount', { correct: s.questions_correct, total: s.questions_total })}
-                      </p>
-                    </div>
-                    <span className="history-reward">🪙 +{s.coins_earned}</span>
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-        )}
       </details>
 
       <details className="student-history">

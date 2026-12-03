@@ -7,10 +7,10 @@
 
 // Physics/Chemistry are "full electives" — a school (see school_electives /
 // CORE_SUBJECT_IDS below) can offer these with the exact same treatment as
-// a core subject (question bank, curriculum, test prep, practice, uploads),
+// a core subject (question bank, curriculum, study guide, uploads),
 // which is why they belong in this same enumerable array — every existing
-// "pick any subject" picker (TestPrepSetupScreen, PracticeSetupScreen,
-// UploadCaptureScreen's unlocked selects, sanitizeSubject) already iterates
+// "pick any subject" picker (UploadCaptureScreen's unlocked selects,
+// sanitizeSubject) already iterates
 // SUBJECTS, so adding them here is what grants that full feature set. The
 // ONE thing that stays off-limits for them is the daily rotating question —
 // enforced entirely by DAILY_ROTATION_ORDER staying exactly the 5 original
@@ -62,7 +62,7 @@ export function getSubject(subjectId) {
 // api/_lib/coreGroups.js and ClassCardsGrid.jsx's own Join button, which is
 // only ever shown for a group whose subject is NOT in this list. Kept
 // explicit and separate from SUBJECTS on purpose — proven out now that
-// Physics/Chemistry joined SUBJECTS (full question-bank/test-prep/practice
+// Physics/Chemistry joined SUBJECTS (full question-bank/study-guide
 // treatment) without becoming auto-joined electives: the two lists
 // represent genuinely distinct concepts ("has full daily-question-adjacent
 // content" vs. "every student gets this for free"), and this is exactly

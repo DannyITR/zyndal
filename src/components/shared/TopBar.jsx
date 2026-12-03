@@ -3,8 +3,7 @@ import Logo from './Logo'
 import PremiumFeatureBanner from './PremiumFeatureBanner'
 
 // subscriptionStatus/daysRemainingInTrial are only ever passed by premium-
-// gated screens (Study Guide, Test Prep, Uploads, Practice, My Grades,
-// Wallet/Finances) — every free screen's <TopBar> call simply omits them,
+// gated screens (Study Guide, Uploads, My Grades, Wallet/Finances) — every free screen's <TopBar> call simply omits them,
 // so PremiumFeatureBanner renders nothing there with no extra flag needed.
 export default function TopBar({
   title,

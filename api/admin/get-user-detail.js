@@ -37,7 +37,6 @@ async function handle({ body }) {
     progress,
     { data: grades, error: gradesError },
     { data: uploads, error: uploadsError },
-    { data: studyPlans, error: studyPlansError },
     { data: linksAsParent, error: linksAsParentError },
     { data: linksAsStudent, error: linksAsStudentError },
     { data: friendRows, error: friendsError },
@@ -51,7 +50,6 @@ async function handle({ body }) {
     getProgressForUser(userId, user.timezone),
     supabase.from('grades').select('*').eq('user_id', userId).order('test_date', { ascending: false }),
     supabase.from('uploads').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
-    supabase.from('study_plans').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
     supabase.from('parent_student').select('*').eq('parent_id', userId),
     supabase.from('parent_student').select('*').eq('student_id', userId),
     supabase.from('friends').select('friend_id, created_at').eq('user_id', userId),
@@ -59,7 +57,6 @@ async function handle({ body }) {
   ])
   if (gradesError) throw gradesError
   if (uploadsError) throw uploadsError
-  if (studyPlansError) throw studyPlansError
   if (linksAsParentError) throw linksAsParentError
   if (linksAsStudentError) throw linksAsStudentError
   if (friendsError) throw friendsError
@@ -98,7 +95,6 @@ async function handle({ body }) {
     answerHistory: progress.history,
     grades: grades || [],
     uploads: uploads || [],
-    studyPlans: studyPlans || [],
     parentLinks: {
       asParent: (linksAsParent || []).map((l) => ({ ...l, studentUsername: usernameById[l.student_id] || 'Unknown' })),
       asStudent: (linksAsStudent || []).map((l) => ({ ...l, parentUsername: usernameById[l.parent_id] || 'Unknown' })),

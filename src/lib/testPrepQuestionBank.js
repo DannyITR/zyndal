@@ -1,5 +1,5 @@
 // ⚠️ TEMPORARY TESTING DATA — hardcoded question bank standing in for live
-// Claude API generation in the Test Prep and Study Guide features. See
+// Claude API generation in the Study Guide feature. See
 // DEMO_MODE in ai.js. Swap the AI calls back on and this file becomes unused
 // (safe to delete or keep as a fallback).
 //
@@ -9,8 +9,6 @@
 // options are modeled on common student mistakes, not random noise, matching
 // the style of the AI-generated questions this replaces.
 // Grade range currently 7-11. Elementary grades (1-6) planned for future release.
-
-import { getSubject } from './questions.js'
 
 const TEST_PREP_QUESTION_BANK = {
   math: {
@@ -1600,8 +1598,6 @@ const TEST_PREP_QUESTION_BANK = {
   },
 }
 
-const DIFFICULTY_ORDER = { easy: 0, medium: 1, hard: 2 }
-
 function clampGrade(grade) {
   const g = Number(grade)
   if (!Number.isFinite(g)) return 9
@@ -1614,87 +1610,8 @@ export function getBankForGrade(subjectId, grade) {
   return subjectBank[clampGrade(grade)] || []
 }
 
-// Loose "closest matching" heuristic: strips trailing pluralization and
-// checks substring/word overlap in both directions, since this is a
-// temporary stand-in for the AI's understanding of free-text topics.
-function normalizeTopic(s) {
-  return String(s || '')
-    .toLowerCase()
-    .trim()
-    .replace(/s\b/g, '')
-}
-
-export function topicMatches(bankTopic, studentTopic) {
-  const a = normalizeTopic(bankTopic)
-  const b = normalizeTopic(studentTopic)
-  if (!b) return false
-  if (a.includes(b) || b.includes(a)) return true
-  const aWords = a.split(/\s+/).filter((w) => w.length >= 4)
-  const bWords = b.split(/\s+/).filter((w) => w.length >= 4)
-  return aWords.some((w) => bWords.some((x) => x.includes(w) || w.includes(x)))
-}
-
 function toPlanQuestion(q) {
   return { question: q.question, options: q.options, correct: q.correct, explanation: q.explanation }
-}
-
-function splitSequential(arr, chunkCount) {
-  const chunks = []
-  const base = Math.floor(arr.length / chunkCount)
-  let extra = arr.length % chunkCount
-  let idx = 0
-  for (let i = 0; i < chunkCount; i++) {
-    const size = base + (extra > 0 ? 1 : 0)
-    if (extra > 0) extra--
-    chunks.push(arr.slice(idx, idx + size))
-    idx += size
-  }
-  return chunks
-}
-
-function dayTitle(chunk) {
-  const topics = [...new Set(chunk.map((q) => q.topic))]
-  return topics.join(' & ')
-}
-
-function dayFocus(dayIndex, dayCount) {
-  if (dayCount === 1) return 'Full review — mixed difficulty'
-  if (dayIndex === 0) return 'Warm-up — easier concepts first'
-  if (dayIndex === dayCount - 1) return 'Final review — toughest questions'
-  return 'Building up — medium difficulty'
-}
-
-function demoLessonText(subjectName, topicLabel) {
-  return `Demo mode — this is a placeholder lesson while AI generation is temporarily disabled. Here are practice questions on ${topicLabel} to help you review ${subjectName}.\nWork through each question, then read the explanation to understand why the correct answer is right.`
-}
-
-function sortByDifficulty(arr) {
-  return [...arr].sort((a, b) => DIFFICULTY_ORDER[a.difficulty] - DIFFICULTY_ORDER[b.difficulty])
-}
-
-// Builds a { days: [...] } structure matching the shape generateStudyPlan
-// normally returns from Claude, sourced entirely from the hardcoded bank.
-// Topic-matched questions lead (so the requested topic is covered first);
-// if there aren't enough matches to fill every requested day, the rest of
-// that subject/grade's bank pads out the remaining days as broader review.
-export function buildDemoStudyPlanDays({ subjectId, grade, topic, daysAvailable }) {
-  const bank = getBankForGrade(subjectId, grade)
-  const matched = bank.filter((q) => topicMatches(q.topic, topic))
-  const rest = bank.filter((q) => !matched.includes(q))
-  const ordered = matched.length > 0 ? [...sortByDifficulty(matched), ...sortByDifficulty(rest)] : sortByDifficulty(bank)
-  const dayCount = Math.max(1, Math.min(daysAvailable, ordered.length))
-  const chunks = splitSequential(ordered, dayCount)
-  const subjectName = getSubject(subjectId)?.name || subjectId
-
-  const days = chunks.map((chunk, i) => ({
-    day: i + 1,
-    title: dayTitle(chunk),
-    focus: dayFocus(i, dayCount),
-    lesson: demoLessonText(subjectName, dayTitle(chunk)),
-    questions: chunk.map(toPlanQuestion),
-  }))
-
-  return { days }
 }
 
 // Deterministic per-day shuffle so the guide's question order rotates daily

@@ -2,11 +2,10 @@ import { createParentHandler } from '../_lib/parentHandler.js'
 import { supabase } from '../_lib/auth.js'
 import { toProgress } from '../_lib/db.js'
 import { getParentLinks, getStudentRows, getParentWalletRow, walletRowToJson, getPayoutHistoryRows, usernameLookup } from '../_lib/parentDb.js'
-import { todayStr } from '../../src/lib/streak.js'
 
 // The one aggregate read for the whole parent experience (ParentDashboard +
-// FinanceScreen): every linked student's progress/practice/grades, plus the
-// parent's own wallet, active study plans, graded tests, and pending
+// FinanceScreen): every linked student's progress/grades, plus the
+// parent's own wallet, graded tests, and pending
 // bonuses — all in a single round trip. storage.js caches this response and
 // slices it into the same set of small functions (getStudentsForParent,
 // getParentWallet, getPayoutHistory, etc.) those two screens already called
@@ -103,7 +102,6 @@ async function handle({ parentId }) {
     return {
       wallet: walletRowToJson(walletRow),
       students: [],
-      studyPlans: [],
       testGrades: [],
       pendingPerfectWeekAchievements: [],
       pendingGradeBonuses: [],
@@ -113,7 +111,7 @@ async function handle({ parentId }) {
     }
   }
 
-  const [studentRows, streakRows, answerRows, practiceRows, gradeRows, studyPlanRows, testGradeRows, achievementRows, gradeBonusRows, workSubmissionRows] =
+  const [studentRows, streakRows, answerRows, gradeRows, testGradeRows, achievementRows, gradeBonusRows, workSubmissionRows] =
     await Promise.all([
       getStudentRows(studentIds),
       supabase.from('streaks').select('*').in('user_id', studentIds).then((r) => r.data || []),
@@ -124,24 +122,10 @@ async function handle({ parentId }) {
         .order('answered_at', { ascending: true })
         .then((r) => r.data || []),
       supabase
-        .from('practice_sessions')
-        .select('*')
-        .in('user_id', studentIds)
-        .order('completed_at', { ascending: false })
-        .then((r) => r.data || []),
-      supabase
         .from('grades')
         .select('*')
         .in('user_id', studentIds)
         .order('test_date', { ascending: false })
-        .then((r) => r.data || []),
-      supabase
-        .from('study_plans')
-        .select('*')
-        .in('user_id', studentIds)
-        .eq('status', 'active')
-        .gte('test_date', todayStr())
-        .order('test_date', { ascending: true })
         .then((r) => r.data || []),
       supabase
         .from('uploads')
@@ -187,7 +171,6 @@ async function handle({ parentId }) {
   const streakByStudent = Object.fromEntries(streakRows.map((s) => [s.user_id, s]))
   const answersByStudent = groupBy(answerRows, 'user_id')
   const workSubmissionsByStudent = groupBy(workSubmissionRows, 'user_id')
-  const practiceByStudent = groupBy(practiceRows, 'user_id')
   const gradesByStudent = groupBy(gradeRows, 'user_id')
   const usernameById = Object.fromEntries(studentRows.map((s) => [s.id, s.username]))
   const nameById = Object.fromEntries(studentRows.map((s) => [s.id, s.display_name || s.username]))
@@ -202,7 +185,6 @@ async function handle({ parentId }) {
       gradeRewardBCents: link.grade_reward_b_cents ?? 1000,
       gradeRewardCCents: link.grade_reward_c_cents ?? 500,
       progress: toProgress(streakByStudent[s.id] || defaultStreakRow(s.id), answersByStudent[s.id] || []),
-      recentPracticeSessions: (practiceByStudent[s.id] || []).slice(0, 5),
       grades: gradesByStudent[s.id] || [],
       workSubmissions: (workSubmissionsByStudent[s.id] || []).slice(0, 20).map((w) => ({
         id: w.id,
@@ -222,7 +204,6 @@ async function handle({ parentId }) {
   return {
     wallet: walletRowToJson(walletRow),
     students,
-    studyPlans: studyPlanRows.map((plan) => ({ ...plan, studentName: nameById[plan.user_id] || 'Unknown' })),
     testGrades: testGradeRows.map((row) => ({ ...row, studentName: nameById[row.user_id] || 'Unknown' })),
     pendingPerfectWeekAchievements: achievementRows.map((r) => ({
       id: r.id,

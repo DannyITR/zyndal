@@ -425,19 +425,19 @@ const SUBSCRIPTION_STRINGS = {
     en: {
       subject: 'Welcome to Zyndal Premium! 🎉',
       heading: 'Welcome to Zyndal Premium!',
-      body: 'Your Premium subscription is now active. You have full access to all Premium features including unlimited practice, study guides, test prep, homework uploads, and your parent reward wallet. Manage your subscription anytime in Settings. Thank you for supporting Zyndal!',
+      body: 'Your Premium subscription is now active. You have full access to all Premium features including study guides, homework uploads, and your parent reward wallet. Manage your subscription anytime in Settings. Thank you for supporting Zyndal!',
       button: 'Open Zyndal',
     },
     fr: {
       subject: 'Bienvenue sur Zyndal Premium! 🎉',
       heading: 'Bienvenue sur Zyndal Premium!',
-      body: "Votre abonnement Premium est maintenant actif. Vous avez un accès complet à toutes les fonctionnalités Premium, y compris la pratique illimitée, les guides d'étude, la préparation aux tests, les téléversements de devoirs et le portefeuille de récompenses de votre parent. Gérez votre abonnement à tout moment dans Paramètres. Merci de soutenir Zyndal!",
+      body: "Votre abonnement Premium est maintenant actif. Vous avez un accès complet à toutes les fonctionnalités Premium, y compris les guides d'étude, les téléversements de devoirs et le portefeuille de récompenses de votre parent. Gérez votre abonnement à tout moment dans Paramètres. Merci de soutenir Zyndal!",
       button: 'Ouvrir Zyndal',
     },
     es: {
       subject: '¡Bienvenido a Zyndal Premium! 🎉',
       heading: '¡Bienvenido a Zyndal Premium!',
-      body: 'Tu suscripción Premium ya está activa. Tienes acceso completo a todas las funciones Premium, incluida la práctica ilimitada, guías de estudio, preparación para exámenes, subida de tareas y la billetera de recompensas de tu padre/madre. Administra tu suscripción en cualquier momento desde Configuración. ¡Gracias por apoyar a Zyndal!',
+      body: 'Tu suscripción Premium ya está activa. Tienes acceso completo a todas las funciones Premium, incluidas las guías de estudio, la subida de tareas y la billetera de recompensas de tu padre/madre. Administra tu suscripción en cualquier momento desde Configuración. ¡Gracias por apoyar a Zyndal!',
       button: 'Abrir Zyndal',
     },
   },

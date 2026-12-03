@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { PREMIUM_ENFORCEMENT_ENABLED } from '../../lib/premium'
 
 // Small, one-line status line shown at the top of premium-gated pages
-// (Study Guide, Test Prep, Uploads, Practice, My Grades, Wallet/Finances)
+// (Study Guide, Uploads, My Grades, Wallet/Finances)
 // for users who already have access — a quiet confirmation, not an alert.
 // Renders nothing for trial_expired/free (they never reach these pages;
 // the upgrade modal intercepts them instead) or when TopBar's caller

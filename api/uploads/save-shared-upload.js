@@ -9,8 +9,8 @@ import { sanitizeString, sanitizeUuid } from '../_lib/sanitize.js'
 import { SUBJECTS, LIGHT_ELECTIVE_SUBJECTS } from '../../src/lib/questions.js'
 import { isValidTimeZone, DEFAULT_TIMEZONE, todayStr } from '../../src/lib/streak.js'
 
-// Unlike sanitizeSubject (api/_lib/sanitize.js) — used broadly by grades/
-// study-plans/practice-sessions, none of which a lighter elective's UI
+// Unlike sanitizeSubject (api/_lib/sanitize.js) — used broadly by grades
+// and other endpoints, none of which a lighter elective's UI
 // ever exposes a button for — this endpoint specifically needs to accept a
 // lighter elective's subject too, since Shared Notes Calendar uploads are
 // one of the few features that tier DOES get. Kept local rather than

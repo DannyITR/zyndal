@@ -446,11 +446,11 @@ export async function getCurrentUser() {
 // Session 4: reads from the shared dashboard fetch (see
 // fetchParentDashboard above) instead of querying parent_student/users
 // directly — stripped back down to the same shape this function always
-// returned (no progress/practice/grades, which the dashboard also carries
+// returned (no progress/grades, which the dashboard also carries
 // for other callers).
 export async function getStudentsForParent(parentId) {
   const dash = await fetchParentDashboard(parentId)
-  return dash.students.map(({ progress: _progress, recentPracticeSessions: _sessions, grades: _grades, ...student }) => student)
+  return dash.students.map(({ progress: _progress, grades: _grades, ...student }) => student)
 }
 
 // ---------- Stripe subscription payments ----------
@@ -527,7 +527,7 @@ export async function getDailyProgress() {
   return callStudentApi('GET', `get-daily-progress?timezone=${encodeURIComponent(getUserTimeZone())}`)
 }
 
-// Session 5: a parent viewing a linked student's progress/practice/grades
+// Session 5: a parent viewing a linked student's progress/grades
 // (ParentDashboard, FinanceScreen) reads from the same shared dashboard
 // fetch as getStudentsForParent above — get-dashboard.js already returns
 // this per student (it verifies the parent<->student link server-side),
@@ -536,11 +536,6 @@ export async function getDailyProgress() {
 export async function getStudentProgress(parentId, studentId) {
   const dash = await fetchParentDashboard(parentId)
   return dash.students.find((s) => s.id === studentId)?.progress ?? null
-}
-
-export async function getStudentPracticeSessions(parentId, studentId) {
-  const dash = await fetchParentDashboard(parentId)
-  return dash.students.find((s) => s.id === studentId)?.recentPracticeSessions ?? []
 }
 
 export async function getStudentGrades(parentId, studentId) {
@@ -845,7 +840,7 @@ export async function getTestGradesForParent(parentId) {
 }
 
 // ---------- Grades (manual tracker) ----------
-// Independent of Test Prep and uploads — a student can log any grade at any
+// Independent of uploads — a student can log any grade at any
 // time. Still feeds the same grade-bonus payout flow as an uploaded test.
 // userId stays in both signatures below since GradesScreen.jsx/
 // LogGradeModal.jsx call them positionally — the server derives the actual
@@ -862,29 +857,10 @@ export async function getGradesForUser(_userId) {
   return data || []
 }
 
-// ---------- Test prep (premium) ----------
-
-// Pulls from the student's own uploaded documents (see Document uploads
-// below) as the primary source for a study plan, when they've uploaded
-// something matching this subject/topic.
-export async function getUploadedQuestions(userId, subject, topic, courseGrade = null) {
-  const data = await callUploadsApi('GET', `get-upload-questions?subject=${encodeURIComponent(subject)}`)
-  const trimmed = topic.trim().toLowerCase()
-  return data.uploads
-    .filter((upload) => matchesCourseGrade(upload, courseGrade))
-    .filter((upload) => (upload.topic || '').toLowerCase().includes(trimmed))
-    .flatMap((upload) =>
-      upload.questions.map((q) => ({
-        question: q.question,
-        correct_answer: q.correct_answer,
-        options: q.options,
-        explanation: q.explanation,
-      }))
-    )
-}
+// ---------- Study Guide question sources (premium) ----------
 
 // Every upload the student has for a subject, regardless of topic — used by
-// the Test Prep / Study Guide source picker (see questionSource.js) to
+// the Study Guide source picker (see questionSource.js) to
 // decide whether "My Uploads" / "Mix Both" are offered, and to actually
 // build a question pool from them. Each upload comes back with whatever
 // pre-extracted multiple-choice questions it already has (options must be
@@ -937,75 +913,6 @@ export async function cacheGeneratedUploadQuestions(uploadId, questions) {
     difficulty: 'medium',
   }))
   await callUploadsApi('POST', 'save-questions', { upload_id: uploadId, questions: rows })
-}
-
-// userId stays in every signature below since TestPrepSetupScreen.jsx/
-// StudyPlanScreen.jsx/StudentFlow.jsx call these positionally — the server
-// derives the actual caller from the session token, and verifies ownership
-// on every plan_id-scoped mutation (see api/student/update-study-plan.js).
-export async function createStudyPlan({ userId: _userId, subject, topic, testDate, daysAvailable, gradeLevel, planData }) {
-  return callStudentApi('POST', 'create-study-plan', {
-    subject,
-    topic,
-    test_date: testDate,
-    days_available: daysAvailable,
-    grade_level: gradeLevel,
-    plan_data: planData,
-  })
-}
-
-// The most recent active plan whose test hasn't passed yet.
-export async function getActiveStudyPlan(_userId) {
-  return callStudentApi('GET', 'get-active-study-plan')
-}
-
-export async function updateStudyPlanData(planId, planData) {
-  await callStudentApi('POST', 'update-study-plan', { plan_id: planId, plan_data: planData })
-}
-
-export async function completeStudyPlan(planId) {
-  await callStudentApi('POST', 'update-study-plan', { plan_id: planId, status: 'completed' })
-}
-
-export async function cancelStudyPlan(planId) {
-  await callStudentApi('POST', 'update-study-plan', { plan_id: planId, status: 'cancelled' })
-}
-
-// Completed and cancelled plans, most recent test first — for the Past
-// Plans section. Plans that simply expired without being marked either way
-// are not included (they're still technically 'active', just past their
-// test date, and quietly stop showing on the home screen on their own).
-export async function getPastStudyPlans(_userId) {
-  const data = await callStudentApi('GET', 'get-past-study-plans')
-  return data || []
-}
-
-export async function getActiveStudyPlansForParent(parentId) {
-  const dash = await fetchParentDashboard(parentId)
-  return dash.studyPlans
-}
-
-// ---------- Practice ----------
-// Unlike Test Prep/Study Guide, Practice sessions do award coins (never XP —
-// XP stays exclusive to the daily question). Session 5: the per-question
-// live coin award (awardCoins) is gone — see api/student/save-practice-
-// session.js's header comment for why that could never be made authoritative
-// under RLS, and PracticeSessionScreen.jsx for the corresponding UI change
-// (coins now land all at once when the session is saved, not per-question).
-
-export async function savePracticeSession({ userId: _userId, subject, topic, questionsCorrect, questionsTotal, courseGrade }) {
-  return callStudentApi('POST', 'save-practice-session', {
-    course_grade: courseGrade ?? null,
-    subject,
-    topic,
-    questions_correct: questionsCorrect,
-    questions_total: questionsTotal,
-  })
-}
-
-export async function getRecentPracticeSessions(_userId, limit = 5) {
-  const data = await callStudentApi('GET', `get-practice-sessions?limit=${limit}`)
-  return data || []
 }
 
 // ---------- Leaderboard ----------

@@ -20,8 +20,7 @@ async function handle({ userId, body }) {
   }
 
   // Fetch-then-403, matching every other "act on my own row" endpoint in
-  // this app (friend-request.js's handleRespond, update-study-plan.js,
-  // resolve-bonus.js) — a bare update().eq('user_id', userId) would just
+  // this app (friend-request.js's handleRespond, resolve-bonus.js) — a bare update().eq('user_id', userId) would just
   // silently no-op on a mismatched id instead of telling the caller why.
   const { data: notification, error: fetchError } = await supabase
     .from('notifications')

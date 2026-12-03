@@ -1,11 +1,11 @@
 import { SUBJECTS } from './questions'
-import { buildDemoStudyPlanDays, buildDemoStudyGuide } from './testPrepQuestionBank'
+import { buildDemoStudyGuide } from './testPrepQuestionBank'
 import { encodeFilesWithinBudget } from './imageUtils'
 import { detectLanguageFromContent } from './languageDetection'
 import { getSessionToken, notifyPremiumRequired } from './storage'
 
-// ⚠️ TEMPORARY TESTING SWITCH — while true, generateStudyPlan and
-// generateStudyGuide return hardcoded questions from testPrepQuestionBank.js
+// ⚠️ TEMPORARY TESTING SWITCH — while true, generateStudyGuide returns
+// hardcoded questions from testPrepQuestionBank.js
 // instead of calling the API. Set back to false (and nothing else needs to
 // change) to restore live AI generation.
 const DEMO_MODE = true
@@ -51,17 +51,6 @@ async function callGenerateApi(endpoint, body) {
     throw err
   }
   return data
-}
-
-// Pure AI generation, curriculum-aligned only — the student's own uploaded
-// questions (if they chose that source, or "mix") are merged in
-// client-side afterward by questionSource.js, which keeps them verbatim
-// instead of trusting the model not to paraphrase them.
-export async function generateStudyPlan({ grade, subject, topic, daysAvailable, language = 'English' }) {
-  if (DEMO_MODE) {
-    return buildDemoStudyPlanDays({ subjectId: resolveSubjectId(subject), grade, topic, daysAvailable })
-  }
-  return callGenerateApi('generate-test-prep', { subject, grade, topic, days_available: daysAvailable, language })
 }
 
 // Daily fallback study guide: 5 questions for the student's grade on a

@@ -1,5 +1,5 @@
 // Domain logic for the "where should your practice questions come from?"
-// step shared by Test Prep and Study Guide: the three source options, the
+// step of the Study Guide: the three source options, the
 // localStorage preference, resolving an upload's questions (pre-extracted
 // or generated on the fly), and the client-side merging that keeps them
 // verbatim rather than trusting the model not to paraphrase them.
@@ -135,29 +135,7 @@ export async function resolveUploadQuestionPool(userId, subject, subjectName, gr
   return { pool, language }
 }
 
-// ---------- Uploads-only (no API call once the pool above is resolved) ----------
-
-function splitSequential(arr, parts) {
-  const chunkSize = Math.ceil(arr.length / parts)
-  const chunks = []
-  for (let i = 0; i < parts; i++) chunks.push(arr.slice(i * chunkSize, (i + 1) * chunkSize))
-  return chunks
-}
-
-export function buildPlanDaysFromUploads(uploadedQuestions, daysAvailable, topic) {
-  const dayCount = Math.max(1, Math.min(daysAvailable, uploadedQuestions.length))
-  const chunks = splitSequential(uploadedQuestions, dayCount)
-  return chunks.map((chunk, i) => ({
-    day: i + 1,
-    title: `Day ${i + 1}: ${topic}`,
-    focus: 'Review your uploaded questions',
-    lesson: 'These questions come straight from what you uploaded — work through them and check the explanation on any you miss.',
-    questions: chunk,
-  }))
-}
-
 // ---------- Mix (uploads first, AI fills the gap) ----------
-// Consumes uploaded questions in order across days/guide so none repeat.
 
 export function mixGuideQuestions(uploadedQuestions, aiGuide, count = 5) {
   const take = Math.min(uploadedQuestions.length, count)
@@ -167,14 +145,4 @@ export function mixGuideQuestions(uploadedQuestions, aiGuide, count = 5) {
     topic: take > 0 ? `Mixed: your uploads + ${aiGuide.topic}` : aiGuide.topic,
     questions: [...fromUploads, ...fromAi],
   }
-}
-
-export function mixPlanDays(uploadedQuestions, aiDays) {
-  const pool = [...uploadedQuestions]
-  return aiDays.map((day) => {
-    const take = Math.min(pool.length, day.questions.length)
-    const fromUploads = pool.splice(0, take)
-    const fromAi = day.questions.slice(take)
-    return { ...day, questions: [...fromUploads, ...fromAi] }
-  })
 }

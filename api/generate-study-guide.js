@@ -3,8 +3,7 @@ import { assertPremium } from './_lib/subscription.js'
 import { generateJson, QUESTION_SCHEMA, languageInstruction, gradeToSecondary } from './_lib/anthropic.js'
 
 // Mirrors generateStudyGuide in src/lib/ai.js — the daily Study Guide
-// feature's single set of 5 questions on one topic (distinct from Test
-// Prep's multi-day plan, see generate-test-prep.js).
+// feature's single set of 5 questions on one topic.
 const STUDY_GUIDE_SCHEMA = {
   type: 'object',
   additionalProperties: false,
@@ -29,8 +28,8 @@ function validate(body) {
 // Was createGenerateHandler (no session auth at all — CORS + rate limit
 // only) until this endpoint needed per-user premium enforcement, which
 // requires knowing who's actually calling. That gap wasn't specific to
-// premium status: with no auth, this endpoint (and its 3 siblings —
-// generate-test-prep.js, generate-from-upload.js, generate-from-document.js)
+// premium status: with no auth, this endpoint (and its siblings —
+// generate-from-upload.js, generate-from-document.js)
 // was callable by anyone on the internet, logged in or not, to burn
 // Anthropic API credits. createStudentHandler's session check closes that
 // entirely; assertPremium is the actual gate this task asked for. The

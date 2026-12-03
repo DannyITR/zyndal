@@ -10,7 +10,6 @@ import {
   deleteAdminGrade,
 } from '../../lib/adminApi'
 import { AVATARS } from '../../lib/avatars'
-import { computeReadiness } from '../../lib/testprep'
 import AdminAnswerCalendar from './AdminAnswerCalendar'
 import AdminConfirmDeleteModal from './AdminConfirmDeleteModal'
 
@@ -560,28 +559,6 @@ export default function AdminEditUserScreen({ userId, onBack, onLogout }) {
                       >
                         {deletingGradeId === g.id ? 'Deleting…' : 'Delete'}
                       </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-
-          <section className="admin-panel">
-            <h2>Study Plans ({detail.studyPlans.length})</h2>
-            {detail.studyPlans.length === 0 ? (
-              <p className="admin-empty-hint">None.</p>
-            ) : (
-              <div className="admin-record-list">
-                {detail.studyPlans.map((p) => (
-                  <div className="admin-record-row" key={p.id}>
-                    <div className="admin-record-row-main">
-                      <p className="admin-record-title">
-                        {p.subject} / {p.topic}
-                      </p>
-                      <p className="admin-record-detail">
-                        {p.status} · test date {formatDate(p.test_date)} · {computeReadiness(p.plan_data)}% ready
-                      </p>
                     </div>
                   </div>
                 ))}

@@ -2,7 +2,7 @@ import Scratchpad from '../Scratchpad'
 
 const LETTERS = ['A', 'B', 'C', 'D']
 
-// Single-attempt version of PracticeQuestion.jsx — homework has no retry:
+// Single-attempt multiple-choice question — homework has no retry:
 // a wrong first answer just shows the correct answer + explanation and
 // locks, matching the spec ("wrong = show correct answer+explanation, no
 // XP/coins for that question").

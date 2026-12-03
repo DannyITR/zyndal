@@ -4,8 +4,8 @@ import { PREMIUM_ENFORCEMENT_ENABLED } from '../../lib/premium'
 
 const LONG_PRESS_MS = 500
 
-// Wraps every premium-gated feature button (StudentHome's Test Prep/Study
-// Guide/Upload/My Uploads/Practice/My Grades, ParentDashboard's Finances)
+// Wraps every premium-gated feature button (ClassCard's Study Guide/Upload/
+// My Uploads/My Grades, ParentDashboard's Finances)
 // — centralized here since all of them need identical subscription_status-
 // driven behavior. A premium/trial_active user gets a plain button with no
 // crown at all, nothing locked to explain. A free/trial_expired user keeps
